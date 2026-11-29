@@ -1534,34 +1534,6 @@ QString AQ_Qemu_Drive_File_Key( const QString &path )
 	return QStringLiteral( "file=%1" ).arg( p );
 }
 
-bool AQ_Audio_Host_Can_Use( const QString &driver )
-{
-	const QString d = driver.trimmed().toLower();
-#if defined(Q_OS_WIN)
-	// These are Linux (or other-OS) host drivers. The Windows qemu-system
-	// rejects them. WSL is a separate Linux process and does not use this check.
-	if( d == QLatin1String( "alsa" ) || d == QLatin1String( "oss" )
-	    || d == QLatin1String( "pa" ) || d == QLatin1String( "pipewire" )
-	    || d == QLatin1String( "jack" ) || d == QLatin1String( "sndio" )
-	    || d == QLatin1String( "coreaudio" ) )
-		return false;
-	// This QEMU's DirectSound backend access-violates on Windows ARM
-	// (exit 0xC0000005). SDL is compiled out of the Store package.
-#if defined(_M_ARM64) || defined(__aarch64__)
-	if( d == QLatin1String( "dsound" ) || d == QLatin1String( "sdl" ) )
-		return false;
-#endif
-	return true;
-#elif defined(Q_OS_DARWIN)
-	Q_UNUSED( d );
-	return true;
-#else
-	const QString runtime = QString::fromLocal8Bit( qgetenv( "XDG_RUNTIME_DIR" ) );
-	if( d == QLatin1String( "pa" ) )
-	{
-		// pactl on PATH is not a running server. QEMU fails if the socket is down.
-		return ! runtime.isEmpty() && QFile::exists( runtime + QStringLiteral( "/pulse/native" ) );
-	}
 	if( d == QLatin1String( "pipewire" ) )
 	{
 		// Compiled into QEMU is not enough. This is the error "can't load

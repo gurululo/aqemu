@@ -235,6 +235,7 @@ SET( aqemu_sources
 	src/QEMU_Probe_Catalog.cpp
 	src/QEMU_Hardware_Browser.cpp
 	src/Utils.cpp
+	src/Audio_Host_Policy.cpp
 	src/VM.cpp
 	src/VM_Devices.cpp
 	src/VM_Wizard_Window.cpp
@@ -463,7 +464,8 @@ ADD_EXECUTABLE( aqemu_guest_boot_test
 	tests/guest_boot_test.cpp
 	src/Guest_Boot.cpp
 	src/Guest_Capabilities.cpp
-	src/QEMU_Probe_Catalog.cpp )
+	src/QEMU_Probe_Catalog.cpp
+	src/Audio_Host_Policy.cpp )
 
 ADD_EXECUTABLE( aqemu_guest_files_test
 	tests/guest_files_test.cpp
