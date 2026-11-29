@@ -1534,27 +1534,6 @@ QString AQ_Qemu_Drive_File_Key( const QString &path )
 	return QStringLiteral( "file=%1" ).arg( p );
 }
 
-	if( d == QLatin1String( "pipewire" ) )
-	{
-		// Compiled into QEMU is not enough. This is the error "can't load
-		// config client.conf" followed by "Could not create PipeWire context".
-		const QString home = QDir::homePath();
-		const bool conf = QFile::exists( QStringLiteral( "/usr/share/pipewire/client.conf" ) )
-			|| QFile::exists( QStringLiteral( "/etc/pipewire/client.conf" ) )
-			|| QFile::exists( home + QStringLiteral( "/.config/pipewire/client.conf" ) );
-		const bool sock = ! runtime.isEmpty()
-			&& QFile::exists( runtime + QStringLiteral( "/pipewire-0" ) );
-		return conf && sock;
-	}
-	if( d == QLatin1String( "alsa" ) )
-		return QDir( QStringLiteral( "/dev/snd" ) ).exists()
-			|| ! QStandardPaths::findExecutable( QStringLiteral( "aplay" ) ).isEmpty();
-	if( d == QLatin1String( "oss" ) )
-		return QFile::exists( QStringLiteral( "/dev/dsp" ) );
-	return true;
-#endif
-}
-
 static QStringList AQ_Audio_Backend_Priority()
 {
 #ifdef Q_OS_WIN
