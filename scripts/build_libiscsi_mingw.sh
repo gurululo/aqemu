@@ -8,7 +8,7 @@
 LIBISCSI_TAG="1.20.3"
 
 aqemu_build_libiscsi() {
-	local prefix_unix cc host src patch
+	local prefix_unix cc host src patch norm f
 	case "${MSYSTEM:-}" in
 		CLANGARM64)
 			prefix_unix=/clangarm64
@@ -46,11 +46,21 @@ aqemu_build_libiscsi() {
 	if [[ ! -f "${src}/configure.ac" ]]; then
 		rm -rf "${src}"
 		echo "Cloning libiscsi ${LIBISCSI_TAG}"
-		git clone --depth 1 --branch "${LIBISCSI_TAG}" https://github.com/sahlberg/libiscsi.git "${src}"
+		git -c core.autocrlf=false clone --depth 1 --branch "${LIBISCSI_TAG}" https://github.com/sahlberg/libiscsi.git "${src}"
 	fi
 	if ! grep -q 'MinGW has winpthreads' "${src}/include/iscsi-multithreading.h"; then
 		echo "Applying MinGW thread patch"
-		patch -d "${src}" -p1 --binary < "${patch}" || return 1
+		# Git for Windows can check out CRLF while the patch expects LF.
+		# Normalize both sides so GNU patch applies on windows-latest runners.
+		for f in Makefile.am include/iscsi-multithreading.h lib/Makefile.am lib/multithreading.c lib/socket.c; do
+			[[ -f "${src}/${f}" ]] || continue
+			tr -d '\r' < "${src}/${f}" > "${src}/${f}.lf"
+			mv "${src}/${f}.lf" "${src}/${f}"
+		done
+		norm="$(mktemp)"
+		tr -d '\r' < "${patch}" > "${norm}"
+		patch -d "${src}" -p1 --binary < "${norm}" || { rm -f "${norm}"; return 1; }
+		rm -f "${norm}"
 	fi
 
 	echo "Building libiscsi ${LIBISCSI_TAG} for ${MSYSTEM} into ${prefix_unix}"
