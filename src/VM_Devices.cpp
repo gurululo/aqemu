@@ -1398,9 +1398,9 @@ QString Emulator::Get_Emulator_File_Path() const
 		return "";
 	}
 	// The Windows Qt build cannot parse XML files whose names contain
-	// non-ASCII characters (the localized name produced e.g.
-	// from a localized name such as the Chinese "Bundled QEMU"). Store
-	// display name stays untouched inside the XML.
+	// non-ASCII characters (a localized name such as the Chinese
+	// "Bundled QEMU" becomes unusable). Store under an ASCII-safe file
+	// name; the display name stays untouched inside the XML.
 	QString safeName = Name;
 	for( int i = 0; i < safeName.size(); ++i )
 	{
