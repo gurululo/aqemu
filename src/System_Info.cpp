@@ -2500,7 +2500,22 @@ Available_Devices System_Info::Get_Emulator_Info( const QString &path, bool *ok,
 	
 	switch( version )
 	{
+		// QEMU 7.x through 11.x share the same device map; only the
+		// version label differs. Rejecting them leaves a fresh install
+		// unable to use its own bundled QEMU.
 		case VM::QEMU_2_0:
+		case VM::QEMU_2_1:
+		case VM::QEMU_2_2:
+		case VM::QEMU_2_3:
+		case VM::QEMU_2_4:
+		case VM::QEMU_2_5:
+		case VM::QEMU_2_6:
+		case VM::QEMU_7_0:
+		case VM::QEMU_8_0:
+		case VM::QEMU_9_0:
+		case VM::QEMU_10_0:
+		case VM::QEMU_11_0:
+		case VM::QEMU_11_1:
 			if( Emulator_QEMU_2_0.contains( internalName ) )
 				default_device = Emulator_QEMU_2_0[ internalName ];
 			break;
