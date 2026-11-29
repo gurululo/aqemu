@@ -2091,6 +2091,30 @@ static QList<Emulator> Emulators_List;
 static QList<Emulator> Empty_Emul_List;
 static Emulator Empty_Emul;
 
+// Emulator files are named after the (localized) emulator name. The Windows
+// Qt build fails to parse XML from files with non-ASCII names, so ignore those
+// and let auto-discovery write an ASCII-named replacement.
+static QStringList AQ_Ascii_Emulator_Files( const QStringList &files )
+{
+	QStringList out;
+	for( int i = 0; i < files.count(); ++i )
+	{
+		const QString name = files.at( i );
+		bool ascii = true;
+		for( int c = 0; c < name.size(); ++c )
+		{
+			if( name.at( c ).unicode() > 0x7F )
+			{
+				ascii = false;
+				break;
+			}
+		}
+		if( ascii )
+			out << name;
+	}
+	return out;
+}
+
 bool Update_Emulators_List()
 {
 	// Clear old emulator list
@@ -2112,7 +2136,7 @@ bool Update_Emulators_List()
 	
 	// Get all *.emulators files
 	QDir emulDir( aqemuSettingsFolder );
-	QStringList emulFiles = emulDir.entryList( QStringList("*.emulator"), QDir::Files, QDir::Name );
+	QStringList emulFiles = AQ_Ascii_Emulator_Files( emulDir.entryList( QStringList("*.emulator"), QDir::Files, QDir::Name ) );
 	
 	if( AQ_Is_Store_Build() && ! emulFiles.isEmpty() )
 	{
@@ -2147,7 +2171,7 @@ bool Update_Emulators_List()
 			    AQ_Apply_QEMU_Dir_As_Default_Emulator( bundled, QObject::tr( "Built-in QEMU" ) ) )
 			{
 				AQ_Set_QEMU_Source_Mode( QStringLiteral( "bundled" ) );
-				emulFiles = emulDir.entryList( QStringList( "*.emulator" ), QDir::Files, QDir::Name );
+				emulFiles = AQ_Ascii_Emulator_Files( emulDir.entryList( QStringList( "*.emulator" ), QDir::Files, QDir::Name ) );
 			}
 		}
 	}
@@ -2158,7 +2182,7 @@ bool Update_Emulators_List()
 		if( System_Info::Auto_Find_And_Save_Emulators() )
 		{
 			// Re-scan
-			emulFiles = emulDir.entryList( QStringList("*.emulator"), QDir::Files, QDir::Name );
+			emulFiles = AQ_Ascii_Emulator_Files( emulDir.entryList( QStringList("*.emulator"), QDir::Files, QDir::Name ) );
 		}
 	}
 	
