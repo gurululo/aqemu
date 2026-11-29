@@ -286,19 +286,14 @@ aqemu_qemu_verify_install() {
 			local host_arch expect_list t accel_bin accel_help missing_whpx=0
 			host_arch="$(uname -m 2>/dev/null || echo unknown)"
 			expect_list=()
-			if [[ -n "$target" ]]; then
-				case "$target" in
-					*aarch64*) expect_list+=(aarch64) ;;
-					*x86_64*|*i386*) expect_list+=(x86_64) ;;
-				esac
-			fi
+			# WHPX is host-specific: a Windows x64 host accelerates x86_64 guests,
+			# a Windows ARM64 host accelerates aarch64 guests. The other target is
+			# TCG-only by design, so requiring WHPX there rejects valid builds.
 			if [[ "${MSYSTEM:-}" == "CLANGARM64" || "$host_arch" == "aarch64" || "$host_arch" == "arm64" ]]; then
 				expect_list+=(aarch64)
 			else
 				expect_list+=(x86_64)
 			fi
-			# Also verify the other arch if that binary was installed in this prefix.
-			expect_list+=(aarch64 x86_64)
 			local checked=""
 			for t in "${expect_list[@]}"; do
 				case " $checked " in
