@@ -70,7 +70,7 @@ void QDomElement::appendChild(const QDomElement& e)
 void QDomElement::setAttribute(const QString& s, const QString& s2)
 {
     if ( element )
-        element->SetAttribute(s.toLatin1().constData(),s2.toLatin1().constData());
+        element->SetAttribute(s.toUtf8().constData(),s2.toUtf8().constData());
 }
 
 const QDomNode QDomElement::firstChild() const
@@ -92,7 +92,7 @@ const QDomElement QDomElement::firstChildElement() const
 const QDomElement QDomElement::firstChildElement(const QString& s) const
 {
     if ( element )
-        return QDomElement(element->FirstChildElement(s.toLatin1()));
+        return QDomElement(element->FirstChildElement(s.toUtf8()));
     else
         return QDomElement();
 }
@@ -116,7 +116,7 @@ bool QDomElement::hasAttribute(const QString& s)
 {
     if ( element )
     {
-        const char* c = element->Attribute(s.toLatin1());
+        const char* c = element->Attribute(s.toUtf8());
         if ( c == NULL )
             return false;
         else
@@ -131,7 +131,7 @@ bool QDomElement::hasAttribute(const QString& s)
 QString QDomElement::attribute(const QString& s)
 {
     if ( element )
-        return element->Attribute(s.toLatin1());
+        return element->Attribute(s.toUtf8());
     else
         return QString("");
 }
@@ -282,7 +282,7 @@ QDomElement QDomDocument::documentElement()
 QDomElement QDomDocument::createElement(const QString& s)
 {
     if ( document )
-        return QDomElement(document->NewElement(s.toLatin1()));
+        return QDomElement(document->NewElement(s.toUtf8()));
     else
         return QDomElement();
 }
@@ -290,7 +290,7 @@ QDomElement QDomDocument::createElement(const QString& s)
 QDomText QDomDocument::createTextNode(const QString& s)
 {
     if ( document )
-        return QDomText(document->NewText(s.toLatin1()));
+        return QDomText(document->NewText(s.toUtf8()));
     else
         return QDomText();
 }
@@ -350,7 +350,7 @@ bool QDomDocument::setContent(QFile* file, bool b, QString* s, int* i, int* i2)
         {
             const char* err_str =  document->ErrorStr();
             if ( err_str != NULL )
-                s->fromLatin1(err_str);
+                s->fromUtf8(err_str);
             
             if ( i )
             {
