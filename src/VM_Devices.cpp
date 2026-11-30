@@ -1380,10 +1380,15 @@ bool Emulator::Save() const
 		return false;
 	}
 	
-	QTextStream outStream( &outFile );
-	outStream.setCodec( "UTF-8" );
-	domDocument.save( outStream, 4 );
-	outStream.flush();
+	// Write UTF-8 bytes directly: QTextStream's locale codec turns non-ASCII
+	// display names into '?' on Windows.
+	const QByteArray xml = domDocument.toByteArray( 4 );
+	if( outFile.write( xml ) != xml.size() )
+	{
+		AQError( "bool Emulator::Save() const",
+				 QString("Cannot write emulator file \"%1\"!").arg(path) );
+		return false;
+	}
 	outFile.close();
 	
 	return true;
