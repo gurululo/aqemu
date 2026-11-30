@@ -1382,7 +1382,7 @@ bool Emulator::Save() const
 	
 	// Write UTF-8 bytes directly: QTextStream's locale codec turns non-ASCII
 	// display names into '?' on Windows.
-	const QByteArray xml = domDocument.toByteArray( 4 );
+	const QByteArray xml = domDocument.toUtf8();
 	if( outFile.write( xml ) != xml.size() )
 	{
 		AQError( "bool Emulator::Save() const",
@@ -1402,28 +1402,6 @@ QString Emulator::Get_Emulator_File_Path() const
 				 "Name is empty" );
 		return "";
 	}
-	// The Windows Qt build cannot parse XML files whose names contain
-	// non-ASCII characters (a localized name such as the Chinese
-	// "Bundled QEMU" becomes unusable). Store under an ASCII-safe file
-	// name; the display name stays untouched inside the XML.
-	QString safeName = Name;
-	for( int i = 0; i < safeName.size(); ++i )
-	{
-		const ushort u = safeName.at( i ).unicode();
-		const bool keep = ( u >= 'A' && u <= 'Z' ) || ( u >= 'a' && u <= 'z' ) ||
-		                  ( u >= '0' && u <= '9' ) || u == ' ' || u == '-' ||
-		                  u == '_' || u == '.';
-		if( ! keep )
-			safeName[ i ] = QLatin1Char( '_' );
-	}
-	safeName = safeName.trimmed();
-	while( safeName.startsWith( QLatin1Char( '.' ) ) )
-		safeName.remove( 0, 1 );
-	while( safeName.endsWith( QLatin1Char( '.' ) ) )
-		safeName.chop( 1 );
-	if( safeName.isEmpty() )
-		safeName = QStringLiteral( "emulator" );
-
 	QSettings settigs;
 	QFileInfo info( settigs.fileName() );
 	QString aqemuSettingsFolder = info.absoluteDir().absolutePath();
@@ -1438,7 +1416,7 @@ QString Emulator::Get_Emulator_File_Path() const
 	// All ok. Return result
 	return QDir::toNativeSeparators( aqemuSettingsFolder +
 									 (aqemuSettingsFolder.endsWith("/") || aqemuSettingsFolder.endsWith("\\") ? "" : "/") +
-									 safeName + ".emulator" );
+									 Name + ".emulator" );
 }
 
 /*

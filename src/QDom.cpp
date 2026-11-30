@@ -295,6 +295,18 @@ QDomText QDomDocument::createTextNode(const QString& s)
         return QDomText();
 }
 
+QByteArray QDomDocument::toUtf8()
+{
+    if ( document )
+    {
+        XMLPrinter printer;
+        document->Print( &printer );
+        const int size = printer.CStrSize();
+        return QByteArray( printer.CStr(), size > 0 ? size - 1 : 0 );
+    }
+    return QByteArray();
+}
+
 void QDomDocument::save(QTextStream& stream,int)
 {
     if ( document )
@@ -314,7 +326,22 @@ bool QDomDocument::setContent(QFile* file, bool b, QString* s, int* i, int* i2)
 {
     if ( document )
     {
-        XMLError err = document->LoadFile(file->fileName().toUtf8());
+        if ( ! file )
+            return false;
+        if ( ! file->isOpen() && ! file->open( QIODevice::ReadOnly ) )
+        {
+            if ( s )
+                *s = QStringLiteral( "Cannot open XML file" );
+            if ( i )
+                *i = -1;
+            if ( i2 )
+                *i2 = -1;
+            return false;
+        }
+        // Read through QFile: TinyXML2's LoadFile() uses fopen(), which on
+        // Windows cannot open paths with non-ASCII characters.
+        const QByteArray data = file->readAll();
+        XMLError err = document->Parse( data.constData(), (size_t) data.size() );
         if ( err == XML_SUCCESS )
         {
             return true;

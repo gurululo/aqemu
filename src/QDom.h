@@ -24,6 +24,7 @@
 #ifndef QDOM_H
 #define QDOM_H
 
+#include <QByteArray>
 #include <QFile>
 #include <QTextStream>
 
@@ -107,6 +108,7 @@ namespace TinyXML2QDomWrapper {
             QDomElement createElement(const QString&);
             QDomText createTextNode(const QString&);
             void save(QTextStream&,int);
+            QByteArray toUtf8();
             QDomProcessingInstruction createProcessingInstruction(const QString&, const QString&);
             bool setContent(QFile* file, bool b, QString* s, int* i, int* i2);
         private:
